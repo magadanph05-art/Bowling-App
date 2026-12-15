@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Evolución</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#1d1522;color:#f6e7c8;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;padding:28px 20px 0;gap:14px;overflow:hidden">
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <h1 style="margin:0;font-family:Pacifico,cursive;font-weight:400;font-size:30px;color:#ff4d6d;text-shadow:0 0 14px rgba(255,77,109,.7)">Tu evolución</h1>
+    <div style="font-size:13px;color:#cdbfa6">datos de ejemplo</div>
+  </div>
+  <div style="border:1.5px solid #4fd1c5;border-radius:16px;background:rgba(79,209,197,.07);box-shadow:0 0 12px rgba(79,209,197,.25);padding:12px">
+    <div style="font-size:14px;margin-bottom:6px">Media de puntos por visita</div>
+    <svg viewBox="0 0 330 120" width="330" height="120" role="img" aria-label="Línea con la media de puntos de cuatro visitas, en subida">
+      <polyline points="20,95 120,80 220,62 310,40" fill="none" stroke="#4fd1c5" stroke-width="3" style="filter:drop-shadow(0 0 5px #4fd1c5)"/>
+      <g fill="#4fd1c5"><circle cx="20" cy="95" r="5"/><circle cx="120" cy="80" r="5"/><circle cx="220" cy="62" r="5"/><circle cx="310" cy="40" r="5"/></g>
+      <g font-size="13" fill="#cdbfa6" font-family="Inter,sans-serif"><text x="6" y="116">1</text><text x="106" y="116">2</text><text x="206" y="116">3</text><text x="296" y="116">4</text></g>
+    </svg>
+  </div>
+  <div style="border:1.5px solid #4fd1c5;border-radius:16px;background:rgba(79,209,197,.07);box-shadow:0 0 12px rgba(79,209,197,.25);padding:12px 14px">
+    <div style="font-size:14px;margin-bottom:10px">Qué varía más de un tiro a otro</div>
+    <div style="font-size:13px;margin-bottom:4px">Momento de la suelta</div><div style="height:10px;border-radius:6px;background:rgba(246,231,200,.12);margin-bottom:10px"><div style="width:78%;height:10px;border-radius:6px;background:#ff4d6d"></div></div>
+    <div style="font-size:13px;margin-bottom:4px">Tabla en las flechas</div><div style="height:10px;border-radius:6px;background:rgba(246,231,200,.12);margin-bottom:10px"><div style="width:42%;height:10px;border-radius:6px;background:#4fd1c5"></div></div>
+    <div style="font-size:13px;margin-bottom:4px">Velocidad</div><div style="height:10px;border-radius:6px;background:rgba(246,231,200,.12)"><div style="width:24%;height:10px;border-radius:6px;background:#4fd1c5"></div></div>
+  </div>
+  <div style="border:1.5px solid #4fd1c5;border-radius:16px;background:rgba(79,209,197,.07);box-shadow:0 0 12px rgba(79,209,197,.25);padding:12px 14px">
+    <div style="font-size:14px;margin-bottom:8px">Tus cambios en prueba</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(246,231,200,.12);font-size:15px"><span>Acortar el backswing</span><span style="font-size:13px;padding:4px 10px;border-radius:14px;background:#4fd1c5;color:#1d1522;font-weight:700">Cómodo</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:15px"><span>Soltar antes</span><span style="font-size:13px;padding:4px 10px;border-radius:14px;border:1.5px solid #ff4d6d;color:#ff4d6d;font-weight:700">En prueba</span></div>
+  </div>
+  <div style="font-size:14px;color:#cdbfa6;padding:0 4px">Tiro modelo: 9 tiros guardados con la bola azul, pista de aceite medio.</div>
+  <div style="margin-top:auto;margin-left:-20px;margin-right:-20px;display:flex;border-top:1.5px solid rgba(79,209,197,.5);background:#17101c">
+    <div style="flex:1;text-align:center;padding:16px 0;font-size:14px;color:#f6e7c8">Grabar</div>
+    <div style="flex:1;text-align:center;padding:16px 0;font-size:14px;color:#f6e7c8">Último tiro</div>
+    <div style="flex:1;text-align:center;padding:16px 0;font-size:14px;color:#f6e7c8">Partida</div>
+    <div style="flex:1;text-align:center;padding:16px 0;font-size:14px;font-weight:700;color:#ff4d6d;border-top:3px solid #ff4d6d;margin-top:-1.5px">Evolución</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
