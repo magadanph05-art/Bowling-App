@@ -1,7 +1,6 @@
 import { variaciones } from '../../core/consistencia';
 import { mediaYDesviacion } from '../../core/geometria';
 import { calcularPartida } from '../../core/puntuacion';
-import { METRICAS, formatear } from '../../core/reglas';
 import type { CambioEnPrueba, Perfil } from '../../core/types';
 import { guardarCambio, leerCambios, leerTodo } from '../../data/db';
 import { cabecera } from '../comun';
@@ -37,12 +36,14 @@ export async function pantallaEvolucion(perfil: Perfil): Promise<HTMLElement> {
     listaCambios.replaceChildren(...(visibles.length ? visibles.map(filaCambio) : [h('div', { class: 'sub' }, 'Ninguno. En la pantalla del tiro puedes probar la corrección que te propone.')]));
   }
   function filaCambio(c: CambioEnPrueba) {
-    const antes = tiros.filter((t) => t.creado < c.inicio && t.analisis).slice(-30).map((t) => t.analisis!.metricas[c.metrica]);
-    const despues = tiros.filter((t) => t.creado >= c.inicio && t.analisis).map((t) => t.analisis!.metricas[c.metrica]);
-    const ma = mediaYDesviacion(antes).media, md = mediaYDesviacion(despues).media;
-    const datos = despues.length >= 3 && Number.isFinite(ma)
-      ? `${METRICAS[c.metrica]?.nombre ?? c.metrica}: ${formatear(c.metrica, ma, true)} → ${formatear(c.metrica, md, true)}`
-      : `${despues.length} tiros desde que empezaste`;
+    // ¿Se corrige esto en menos tiros desde que empezó la prueba? Sin cifras.
+    const proporcion = (ts: typeof tiros) => ts.length ? ts.filter((t) => t.analisis!.correcciones.some((x) => x.metrica === c.metrica)).length / ts.length : NaN;
+    const antes = tiros.filter((t) => t.creado < c.inicio && t.analisis).slice(-30);
+    const despues = tiros.filter((t) => t.creado >= c.inicio && t.analisis);
+    const pa = proporcion(antes), pd = proporcion(despues);
+    const datos = despues.length < 3 || !Number.isFinite(pa)
+      ? 'Aún pocos tiros para saber si funciona'
+      : pd < pa - 0.15 ? 'Va mejorando' : pd > pa + 0.15 ? 'Va a peor' : 'De momento, igual';
     const etiqueta: Record<string, [string, string]> = {
       'en-prueba': ['En prueba', 'etq r'], comodo: ['Cómodo', 'etq t'], incomodo: ['Incómodo', 'etq c'], adoptado: ['Adoptado', 'etq t'], descartado: ['Descartado', 'etq c'],
     };

@@ -1,5 +1,5 @@
 import { P, medio } from '../../core/geometria';
-import { FASES_VISIBLES, NOMBRE_FASE } from '../../core/reglas';
+import { FASES_VISIBLES, NOMBRE_FASE, valoracion } from '../../core/reglas';
 import type { Fases, FaseId, FotogramaPose, Perfil, Punto, Tiro } from '../../core/types';
 import { leerTiro, leerVideo, todosLosTiros } from '../../data/db';
 import { cabecera, dibujarEsqueleto } from '../comun';
@@ -144,7 +144,7 @@ export async function pantallaMovimientos(perfil: Perfil, id: string): Promise<{
     : h('div', { class: 'vacio' }, 'Este tiro no tiene análisis.');
 
   const momento = a && Number.isFinite(a.metricas.sueltaVsApoyoMs)
-    ? h('div', { class: 'sub' }, `Suelta respecto al pie de apoyo: ${Math.round(a.metricas.sueltaVsApoyoMs)} ms ${a.metricas.sueltaVsApoyoMs >= 0 ? 'después' : 'antes'}.`)
+    ? h('div', { class: 'sub' }, `Momento de la suelta respecto al pie de apoyo: ${valoracion('sueltaVsApoyoMs', a.correcciones).texto.toLowerCase()}.`)
     : null;
 
   const el = h('main', null,

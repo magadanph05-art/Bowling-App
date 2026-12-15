@@ -1,6 +1,6 @@
 import { reevaluar } from '../../core/analisis';
 import { calcularPartida } from '../../core/puntuacion';
-import { METRICAS, formatear } from '../../core/reglas';
+import { METRICAS, valoracion } from '../../core/reglas';
 import type { Perfil, Tiro } from '../../core/types';
 import { borrarTiro, guardarCambio, guardarTiro, leerCambios, leerTiro, nuevoId, tirosDePartida, todosLosTiros, db } from '../../data/db';
 import { cabecera, celebrarStrike, irA, selectorBolos } from '../comun';
@@ -25,7 +25,7 @@ export async function pantallaTiro(perfil: Perfil, id?: string): Promise<HTMLEle
   const primerTiroDelFrame = estadoAntes.terminada || disponibles.length === 10;
 
   const zonaPrioridad = h('div');
-  const zonaCifras = h('div', { class: 'cifras' });
+  const zonaCifras = h('div', { class: 'cifras', style: 'grid-template-columns:1fr 1fr' });
 
   function pintarAnalisis() {
     const a = t.analisis;
@@ -48,10 +48,12 @@ export async function pantallaTiro(perfil: Perfil, id?: string): Promise<HTMLEle
           h('div', { class: 'prioridad-texto', style: 'color:var(--turquesa)' }, 'Nada que corregir en este tiro. ¡Sigue así!')),
       ...a.avisos.map((x) => h('p', { class: 'sub' }, '⚠ ', x)),
     );
-    zonaCifras.replaceChildren(...CIFRAS.filter((m) => Number.isFinite(a.metricas[m])).map((m) =>
-      h('div', { class: 'tarjeta cifra sube' },
+    zonaCifras.replaceChildren(...CIFRAS.filter((m) => Number.isFinite(a.metricas[m])).map((m) => {
+      const v = valoracion(m, a.correcciones);
+      return h('div', { class: 'tarjeta cifra sube' },
         h('div', { class: 'etiqueta' }, METRICAS[m].nombre),
-        h('div', { class: 'valor' }, formatear(m, a.metricas[m], true)))));
+        h('div', { class: 'valor', style: `font-size:20px;line-height:1.2${v.bien ? '' : ';color:var(--rojo);text-shadow:var(--brillo-rojo)'}` }, v.texto));
+    }));
   }
 
   async function probarCambio(texto: string, metrica: string) {
@@ -94,7 +96,7 @@ export async function pantallaTiro(perfil: Perfil, id?: string): Promise<HTMLEle
     h('div', { class: 'sub' }, `Partida ${partida?.numero ?? '?'} · Tiro ${t.numero} · ${perfil.bolaActual}`),
     zonaPrioridad,
     h('div', { class: 'tarjeta' },
-      h('div', { class: 'fila', style: 'margin-bottom:10px' }, h('div', null, '¿Qué bolos quedaron en pie?'), h('div', { style: 'text-align:right;flex:0' }, marcado)),
+      h('div', { class: 'fila', style: 'margin-bottom:10px' }, h('div', null, '¿Qué bolos quedaron en pie?'), h('div', { style: 'text-align:right;flex:0;white-space:nowrap' }, marcado)),
       selector,
       h('div', { class: 'fila', style: 'margin-top:12px' },
         h('button', {

@@ -64,7 +64,8 @@ describe('reglas', () => {
     const c = evaluar({ ...base, sueltaVsApoyoMs: 200, followAltura: 60 }, 'dos-manos');
     expect(c.length).toBe(2);
     expect(prioridad(c)!.metrica).toBe('sueltaVsApoyoMs');
-    expect(prioridad(c)!.texto).toContain('200 ms');
+    expect(prioridad(c)!.texto).toMatch(/^Suelta la bola bastante antes/);
+    expect(c.every((x) => !/\d/.test(x.texto))).toBe(true);
     expect(estadoFases(c).suelta).toBe('ajustar');
     expect(estadoFases(c).pushaway).toBe('bien');
   });
@@ -133,6 +134,8 @@ describe('consistencia', () => {
   it('compara strikes frente a fallos', () => {
     const strikes = [{ sueltaVsApoyoMs: 10 }, { sueltaVsApoyoMs: 20 }];
     const fallos = [{ sueltaVsApoyoMs: 110 }, { sueltaVsApoyoMs: 130 }];
-    expect(mayorDiferencia(strikes, fallos, 'dos-manos')!.metrica).toBe('sueltaVsApoyoMs');
+    const d = mayorDiferencia(strikes, fallos, 'dos-manos')!;
+    expect(d.metrica).toBe('sueltaVsApoyoMs');
+    expect(d.texto).toBe('En los fallos sueltas la bola más tarde que en los strikes.');
   });
 });

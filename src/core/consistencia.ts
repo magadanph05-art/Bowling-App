@@ -1,5 +1,5 @@
 import { mediaYDesviacion } from './geometria';
-import { METRICAS, REGLAS, formatear } from './reglas';
+import { METRICAS, REGLAS } from './reglas';
 import type { Estilo, Metricas } from './types';
 
 /** Ancho de referencia de cada medida, para comparar medidas de distinta unidad. */
@@ -31,6 +31,24 @@ export function variaciones(tiros: Metricas[], estilo: Estilo): Variacion[] {
     .sort((a, b) => b.relativa - a.relativa);
 }
 
+/** Cómo decir en palabras que una medida es menor o mayor. */
+const COMPARATIVO: Record<string, [string, string]> = {
+  sueltaVsApoyoMs: ['sueltas la bola antes', 'sueltas la bola más tarde'],
+  sueltaVsPieCm: ['sueltas la bola más atrás', 'sueltas la bola más adelantada'],
+  alturaBackswing: ['el backswing es más bajo', 'el backswing es más alto'],
+  codoTope: ['doblas más el codo', 'llevas el brazo más recto'],
+  rodillaSuelta: ['flexionas más la rodilla de apoyo', 'flexionas menos la rodilla de apoyo'],
+  torsoSuelta: ['te inclinas menos', 'te inclinas más'],
+  cabezaSlideCm: ['la cabeza está más quieta', 'la cabeza se mueve más'],
+  followAltura: ['terminas con el brazo más bajo', 'terminas con el brazo más alto'],
+  ritmoMs: ['el approach es más rápido', 'el approach es más lento'],
+};
+
+export function comparar(metrica: string, mayor: boolean): string {
+  const c = COMPARATIVO[metrica] ?? ['es menor', 'es mayor'];
+  return c[mayor ? 1 : 0];
+}
+
 export interface Diferencia {
   metrica: string;
   mediaA: number;
@@ -52,10 +70,9 @@ export function mayorDiferencia(a: Metricas[], b: Metricas[], estilo: Estilo, no
     if (!Number.isFinite(ma) || !Number.isFinite(mb)) continue;
     const relativa = Math.abs(ma - mb) / anchoReferencia(m, estilo);
     if (!mejor || relativa > mejor.relativa) {
-      const info = METRICAS[m];
       mejor = {
         metrica: m, mediaA: ma, mediaB: mb, relativa,
-        texto: `${info.nombre}: en ${nombreA} ${formatear(m, ma, true)}, en ${nombreB} ${formatear(m, mb, true)}.`,
+        texto: `En ${nombreB} ${comparar(m, mb > ma)} que en ${nombreA}.`,
       };
     }
   }
@@ -69,5 +86,5 @@ export function mayorDiferencia(a: Metricas[], b: Metricas[], estilo: Estilo, no
 export function cansancio(tirosEnOrden: Metricas[], estilo: Estilo): Diferencia | null {
   if (tirosEnOrden.length < 12) return null;
   const tercio = Math.floor(tirosEnOrden.length / 3);
-  return mayorDiferencia(tirosEnOrden.slice(0, tercio), tirosEnOrden.slice(-tercio), estilo, 'el principio', 'el final');
+  return mayorDiferencia(tirosEnOrden.slice(0, tercio), tirosEnOrden.slice(-tercio), estilo, 'la primera parte de la sesión', 'la última parte');
 }

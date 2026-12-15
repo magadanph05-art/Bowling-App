@@ -56,12 +56,12 @@ export const FASES_VISIBLES: FaseId[] = ['pushaway', 'swing', 'slide', 'suelta',
 const comunes: Regla[] = [
   {
     metrica: 'sueltaVsApoyoMs', fase: 'suelta', min: -40, max: 80, peso: 3,
-    bajo: 'Espera a que el pie de apoyo se asiente antes de soltar: sueltas {d} antes.',
-    alto: 'Suelta un poco antes: sueltas {d} después de que el pie de apoyo se detenga.',
+    bajo: 'Espera {i} más para soltar: deja que el pie de apoyo se asiente primero.',
+    alto: 'Suelta la bola {i} antes: ahora la sueltas cuando el pie de apoyo ya se ha parado.',
   },
   {
     metrica: 'cabezaSlideCm', fase: 'slide', min: 0, max: 8, peso: 2,
-    bajo: '', alto: 'Mantén la cabeza quieta en el slide: se mueve unos {v}.',
+    bajo: '', alto: 'Mantén la cabeza más quieta durante el slide: se mueve {i}.',
   },
   {
     metrica: 'rodillaSuelta', fase: 'slide', min: 0, max: 168, peso: 3, lesion: true,
@@ -74,47 +74,47 @@ export const REGLAS: Record<Estilo, Regla[]> = {
     ...comunes,
     {
       metrica: 'alturaBackswing', fase: 'swing', min: 90, max: 175, peso: 2,
-      bajo: 'Deja que la bola suba más en el backswing, por encima del hombro.', alto: '',
+      bajo: 'Deja que la bola suba {i} más en el backswing, por encima del hombro.', alto: '',
     },
     {
       metrica: 'rodillaSuelta', fase: 'slide', min: 95, max: 145, peso: 3,
-      bajo: 'Flexionas demasiado la rodilla de apoyo; sube un poco para no perder equilibrio.',
-      alto: 'Flexiona más la rodilla de apoyo para bajar a la bola.',
+      bajo: 'Bajas {i} de más con la rodilla de apoyo: sube un poco para no perder el equilibrio.',
+      alto: 'Flexiona {i} más la rodilla de apoyo para bajar a la bola.',
     },
     {
       metrica: 'torsoSuelta', fase: 'suelta', min: 30, max: 65, peso: 2,
-      bajo: 'Inclina un poco más el tronco hacia delante en la suelta.',
-      alto: 'Tronco demasiado inclinado en la suelta: levanta un poco el pecho.',
+      bajo: 'Inclina el tronco {i} más hacia delante en la suelta.',
+      alto: 'Te inclinas {i} de más en la suelta: levanta un poco el pecho.',
     },
     {
       metrica: 'followAltura', fase: 'follow', min: 85, max: 200, peso: 1,
-      bajo: 'Termina el movimiento con el brazo más alto, hacia el objetivo.', alto: '',
+      bajo: 'Termina el movimiento con el brazo {i} más alto, hacia el objetivo.', alto: '',
     },
   ],
   'una-mano': [
     ...comunes,
     {
       metrica: 'alturaBackswing', fase: 'swing', min: 60, max: 125, peso: 2,
-      bajo: 'Backswing algo corto: deja que la bola suba hasta la altura del hombro.',
-      alto: 'Acorta el backswing: sube por encima del hombro y cuesta controlarlo.',
+      bajo: 'Backswing {i} corto: deja que la bola suba hasta la altura del hombro.',
+      alto: 'Acorta {i} el backswing: sube por encima del hombro y cuesta controlarlo.',
     },
     {
       metrica: 'codoTope', fase: 'swing', min: 155, max: 180, peso: 2,
-      bajo: 'Mantén el brazo recto en el backswing: el codo se dobla.', alto: '',
+      bajo: 'Mantén el brazo recto en el backswing: el codo se dobla {i}.', alto: '',
     },
     {
       metrica: 'rodillaSuelta', fase: 'slide', min: 105, max: 150, peso: 3,
-      bajo: 'Flexionas demasiado la rodilla de apoyo; sube un poco para no perder equilibrio.',
-      alto: 'Flexiona más la rodilla de apoyo para bajar a la bola.',
+      bajo: 'Bajas {i} de más con la rodilla de apoyo: sube un poco para no perder el equilibrio.',
+      alto: 'Flexiona {i} más la rodilla de apoyo para bajar a la bola.',
     },
     {
       metrica: 'torsoSuelta', fase: 'suelta', min: 15, max: 45, peso: 2,
-      bajo: 'Inclina un poco más el tronco hacia delante en la suelta.',
-      alto: 'Tronco demasiado inclinado en la suelta: levanta un poco el pecho.',
+      bajo: 'Inclina el tronco {i} más hacia delante en la suelta.',
+      alto: 'Te inclinas {i} de más en la suelta: levanta un poco el pecho.',
     },
     {
       metrica: 'followAltura', fase: 'follow', min: 85, max: 200, peso: 1,
-      bajo: 'Termina el movimiento con el brazo más alto, hacia el objetivo.', alto: '',
+      bajo: 'Termina el movimiento con el brazo {i} más alto, hacia el objetivo.', alto: '',
     },
   ],
 };
@@ -125,6 +125,34 @@ export function formatear(metrica: string, valor: number, conSigno = false): str
   const s = Math.abs(valor).toFixed(info.decimales).replace('.', ',');
   const signo = conSigno && valor < 0 ? '−' : '';
   return `${signo}${s}${info.unidad}`;
+}
+
+/** Cuánto se sale del rango, en palabras (sin números). */
+export function intensidad(excesoRelativo: number): string {
+  return excesoRelativo < 0.35 ? 'un poco' : 'bastante';
+}
+
+/** Palabras para cada medida: [por debajo, bien, por encima]. */
+const PALABRAS: Record<string, [string, string, string]> = {
+  sueltaVsApoyoMs: ['Pronto', 'A tiempo', 'Tarde'],
+  alturaBackswing: ['Baja', 'Bien', 'Alta'],
+  codoTope: ['Doblado', 'Recto', 'Recto'],
+  rodillaSuelta: ['Muy flexionada', 'Bien', 'Poco flexionada'],
+  torsoSuelta: ['Poco inclinado', 'Bien', 'Muy inclinado'],
+  cabezaSlideCm: ['Quieta', 'Quieta', 'Se mueve'],
+  followAltura: ['Bajo', 'Bien', 'Alto'],
+};
+
+/**
+ * Valoración en palabras de una medida, coherente con las correcciones del
+ * tiro (si no hay corrección para esa medida, está bien).
+ */
+export function valoracion(metrica: string, correcciones: Correccion[]): { texto: string; bien: boolean } {
+  const p = PALABRAS[metrica] ?? ['Bajo', 'Bien', 'Alto'];
+  const c = correcciones.find((x) => x.metrica === metrica);
+  if (!c) return { texto: p[1], bien: true };
+  if (c.lesion && metrica === 'rodillaSuelta') return { texto: 'Casi recta', bien: false };
+  return { texto: c.valor > c.rango[1] ? p[2] : p[0], bien: false };
 }
 
 export interface OpcionesEvaluacion {
@@ -159,11 +187,10 @@ export function evaluar(metricas: Metricas, estilo: Estilo, op: OpcionesEvaluaci
     if (v < min && r.bajo) { texto = r.bajo; exceso = min - v; }
     else if (v > max && r.alto) { texto = r.alto; exceso = v - max; }
     if (!texto) continue;
-    if (op.strike && !r.lesion) continue;
     const ancho = Math.max(1e-6, r.max - r.min);
-    texto = texto
-      .replace('{d}', formatear(r.metrica, Math.abs(v)))
-      .replace('{v}', formatear(r.metrica, v));
+    if (op.strike && !r.lesion) continue;
+    // Sin cifras: solo cuánto se aleja, en palabras.
+    texto = texto.replace('{i}', intensidad(exceso / ancho));
     out.push({
       metrica: r.metrica, fase: r.fase, valor: v, rango: [min, max], texto,
       peso: (r.lesion ? 100 : 0) + r.peso * (1 + exceso / ancho),
