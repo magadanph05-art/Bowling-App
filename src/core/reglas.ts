@@ -36,7 +36,7 @@ export const METRICAS: Record<string, InfoMetrica> = {
   torsoSuelta: { nombre: 'Inclinación del tronco en la suelta', unidad: '°', decimales: 0 },
   sueltaVsApoyoMs: { nombre: 'Momento de la suelta', unidad: ' ms', decimales: 0 },
   sueltaVsPieCm: { nombre: 'Bola respecto al pie en la suelta', unidad: ' cm', decimales: 0 },
-  cabezaSlideCm: { nombre: 'Movimiento de la cabeza en el slide', unidad: ' cm', decimales: 1 },
+  cabezaSlideCm: { nombre: 'Movimiento de la cabeza en el slide', unidad: ' cm', decimales: 0 },
   followAltura: { nombre: 'Altura del follow-through', unidad: '°', decimales: 0 },
   ritmoMs: { nombre: 'Duración del approach', unidad: ' ms', decimales: 0 },
 };
@@ -61,7 +61,7 @@ const comunes: Regla[] = [
   },
   {
     metrica: 'cabezaSlideCm', fase: 'slide', min: 0, max: 8, peso: 2,
-    bajo: '', alto: 'Mantén la cabeza más quieta durante el slide: se mueve {i}.',
+    bajo: '', alto: 'Mantén la cabeza más quieta durante el slide: se mueve unos {v}.',
   },
   {
     metrica: 'rodillaSuelta', fase: 'slide', min: 0, max: 168, peso: 3, lesion: true,
@@ -118,6 +118,15 @@ export const REGLAS: Record<Estilo, Regla[]> = {
     },
   ],
 };
+
+/**
+ * Si la cifra de una medida le sirve al jugador. Los tiempos en milisegundos
+ * no se pueden corregir a voluntad: esos se dicen con palabras.
+ */
+export function conCifra(metrica: string): boolean {
+  const u = METRICAS[metrica]?.unidad.trim();
+  return !!u && u !== 'ms';
+}
 
 export function formatear(metrica: string, valor: number, conSigno = false): string {
   const info = METRICAS[metrica];
@@ -190,7 +199,7 @@ export function evaluar(metricas: Metricas, estilo: Estilo, op: OpcionesEvaluaci
     const ancho = Math.max(1e-6, r.max - r.min);
     if (op.strike && !r.lesion) continue;
     // Sin cifras: solo cuánto se aleja, en palabras.
-    texto = texto.replace('{i}', intensidad(exceso / ancho));
+    texto = texto.replace('{i}', intensidad(exceso / ancho)).replace('{v}', formatear(r.metrica, v));
     out.push({
       metrica: r.metrica, fase: r.fase, valor: v, rango: [min, max], texto,
       peso: (r.lesion ? 100 : 0) + r.peso * (1 + exceso / ancho),

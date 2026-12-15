@@ -65,9 +65,15 @@ describe('reglas', () => {
     expect(c.length).toBe(2);
     expect(prioridad(c)!.metrica).toBe('sueltaVsApoyoMs');
     expect(prioridad(c)!.texto).toMatch(/^Suelta la bola bastante antes/);
-    expect(c.every((x) => !/\d/.test(x.texto))).toBe(true);
+    // Los milisegundos no se dan como cifra.
+    expect(prioridad(c)!.texto).not.toMatch(/ms/);
     expect(estadoFases(c).suelta).toBe('ajustar');
     expect(estadoFases(c).pushaway).toBe('bien');
+  });
+
+  it('da cifras útiles, como los centímetros de la cabeza', () => {
+    const c = evaluar({ ...base, cabezaSlideCm: 12 }, 'dos-manos');
+    expect(c[0].texto).toContain('unos 12 cm');
   });
 
   it('en un strike solo avisa de lesiones', () => {

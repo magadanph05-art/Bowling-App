@@ -1,5 +1,5 @@
 import { mediaYDesviacion } from './geometria';
-import { METRICAS, REGLAS } from './reglas';
+import { METRICAS, REGLAS, conCifra, formatear } from './reglas';
 import type { Estilo, Metricas } from './types';
 
 /** Ancho de referencia de cada medida, para comparar medidas de distinta unidad. */
@@ -72,7 +72,8 @@ export function mayorDiferencia(a: Metricas[], b: Metricas[], estilo: Estilo, no
     if (!mejor || relativa > mejor.relativa) {
       mejor = {
         metrica: m, mediaA: ma, mediaB: mb, relativa,
-        texto: `En ${nombreB} ${comparar(m, mb > ma)} que en ${nombreA}.`,
+        texto: `En ${nombreB} ${comparar(m, mb > ma)} que en ${nombreA}`
+          + (conCifra(m) ? ` (${formatear(m, mb, true)} frente a ${formatear(m, ma, true)}).` : '.'),
       };
     }
   }

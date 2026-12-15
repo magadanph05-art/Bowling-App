@@ -1,6 +1,6 @@
 import { reevaluar } from '../../core/analisis';
 import { calcularPartida } from '../../core/puntuacion';
-import { METRICAS, valoracion } from '../../core/reglas';
+import { METRICAS, conCifra, formatear, valoracion } from '../../core/reglas';
 import type { Perfil, Tiro } from '../../core/types';
 import { borrarTiro, guardarCambio, guardarTiro, leerCambios, leerTiro, nuevoId, tirosDePartida, todosLosTiros, db } from '../../data/db';
 import { cabecera, celebrarStrike, irA, selectorBolos } from '../comun';
@@ -52,7 +52,10 @@ export async function pantallaTiro(perfil: Perfil, id?: string): Promise<HTMLEle
       const v = valoracion(m, a.correcciones);
       return h('div', { class: 'tarjeta cifra sube' },
         h('div', { class: 'etiqueta' }, METRICAS[m].nombre),
-        h('div', { class: 'valor', style: `font-size:20px;line-height:1.2${v.bien ? '' : ';color:var(--rojo);text-shadow:var(--brillo-rojo)'}` }, v.texto));
+        conCifra(m)
+          ? [h('div', { class: 'valor' }, formatear(m, a.metricas[m], true)),
+            h('div', { style: `font-size:14px;font-weight:700;color:var(--${v.bien ? 'turquesa' : 'rojo'})` }, v.texto)]
+          : h('div', { class: 'valor', style: `font-size:22px;line-height:1.2${v.bien ? '' : ';color:var(--rojo);text-shadow:var(--brillo-rojo)'}` }, v.texto));
     }));
   }
 

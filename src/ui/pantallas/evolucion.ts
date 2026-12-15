@@ -2,6 +2,7 @@ import { variaciones } from '../../core/consistencia';
 import { mediaYDesviacion } from '../../core/geometria';
 import { calcularPartida } from '../../core/puntuacion';
 import type { CambioEnPrueba, Perfil } from '../../core/types';
+import { conCifra, formatear } from '../../core/reglas';
 import { guardarCambio, leerCambios, leerTodo } from '../../data/db';
 import { cabecera } from '../comun';
 import { h, numero, svg } from '../dom';
@@ -44,13 +45,16 @@ export async function pantallaEvolucion(perfil: Perfil): Promise<HTMLElement> {
     const datos = despues.length < 3 || !Number.isFinite(pa)
       ? 'Aún pocos tiros para saber si funciona'
       : pd < pa - 0.15 ? 'Va mejorando' : pd > pa + 0.15 ? 'Va a peor' : 'De momento, igual';
+    const media = (ts: typeof tiros) => mediaYDesviacion(ts.map((t) => t.analisis!.metricas[c.metrica])).media;
+    const cifras = despues.length >= 3 && antes.length && conCifra(c.metrica)
+      ? ` · ${formatear(c.metrica, media(antes), true)} → ${formatear(c.metrica, media(despues), true)}` : '';
     const etiqueta: Record<string, [string, string]> = {
       'en-prueba': ['En prueba', 'etq r'], comodo: ['Cómodo', 'etq t'], incomodo: ['Incómodo', 'etq c'], adoptado: ['Adoptado', 'etq t'], descartado: ['Descartado', 'etq c'],
     };
     const [txt, cls] = etiqueta[c.estado];
     const cambiar = async (estado: CambioEnPrueba['estado']) => { c.estado = estado; await guardarCambio(c); pintarCambios(); };
     return h('div', { class: 'item' },
-      h('div', { style: 'flex:1' }, h('div', null, c.texto.split(':')[0]), h('div', { class: 'sub' }, datos)),
+      h('div', { style: 'flex:1' }, h('div', null, c.texto.split(':')[0]), h('div', { class: 'sub' }, datos + cifras)),
       c.estado === 'en-prueba'
         ? h('div', { class: 'pulgares', 'aria-label': '¿Te resulta cómodo?' },
           h('button', { 'aria-label': 'Cómodo', onclick: () => cambiar('comodo') }, '👍'),
