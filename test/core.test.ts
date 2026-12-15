@@ -145,3 +145,14 @@ describe('consistencia', () => {
     expect(d.texto).toBe('En los fallos sueltas la bola más tarde que en los strikes.');
   });
 });
+
+describe('nivel del resultado', () => {
+  it('va de turquesa (todos) a rojo (6 o más en pie)', async () => {
+    const { nivelResultado } = await import('../src/core/puntuacion');
+    expect(nivelResultado(null)).toBeNull();
+    expect(nivelResultado([])).toBe('perfecto');
+    expect(nivelResultado([7, 10])).toBe('casi');
+    expect(nivelResultado([1, 2, 4])).toBe('medio');
+    expect(nivelResultado([4, 5, 6, 7, 8, 9, 10])).toBe('malo');
+  });
+});

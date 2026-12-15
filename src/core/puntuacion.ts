@@ -117,3 +117,20 @@ function marcas(t: number[], _ultimo: boolean): string[] {
 export function esStrike(bolosAntes: number[], bolosDespues: number[]): boolean {
   return bolosAntes.length === 10 && bolosDespues.length === 0;
 }
+
+/** Nivel del resultado de un tiro, para colorearlo de turquesa a rojo. */
+export type Nivel = 'perfecto' | 'casi' | 'medio' | 'malo';
+
+export function nivelResultado(bolosEnPie: number[] | null): Nivel | null {
+  if (bolosEnPie === null) return null;
+  const n = bolosEnPie.length;
+  return n === 0 ? 'perfecto' : n <= 2 ? 'casi' : n <= 5 ? 'medio' : 'malo';
+}
+
+/** Color (variable CSS) de cada nivel. */
+export const COLOR_NIVEL: Record<Nivel, string> = {
+  perfecto: 'var(--turquesa)',
+  casi: 'var(--amarillo)',
+  medio: 'var(--naranja)',
+  malo: 'var(--rojo)',
+};

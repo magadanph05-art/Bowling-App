@@ -1,9 +1,15 @@
 import { informeSesion, resumirPartida } from '../../core/informe';
-import { calcularPartida } from '../../core/puntuacion';
+import { COLOR_NIVEL, calcularPartida, nivelResultado } from '../../core/puntuacion';
 import type { Perfil } from '../../core/types';
 import { cerrarPartida, nuevaPartida, partidaActual, partidasDeSesion, sesionActual, tirosDePartida } from '../../data/db';
 import { cabecera, irA } from '../comun';
 import { aviso, h } from '../dom';
+
+/** Punto de color con el resultado del tiro (gris si no se marcaron los bolos). */
+function puntito(bolos: number[] | null) {
+  const nivel = nivelResultado(bolos);
+  return h('span', { class: 'puntito', style: `--c:${nivel ? COLOR_NIVEL[nivel] : 'rgba(246,231,200,.25)'}`, 'aria-hidden': 'true' });
+}
 
 /** Pantalla 4: resumen de partida e informe de la sesión. */
 export async function pantallaPartida(perfil: Perfil): Promise<HTMLElement> {
@@ -58,7 +64,7 @@ export async function pantallaPartida(perfil: Perfil): Promise<HTMLElement> {
         h('div', { class: 'tarjeta' },
           h('div', { class: 'etiqueta' }, 'Tiros de la partida'),
           h('div', { class: 'lista' }, tiros.map((t) => h('a', { class: 'item', href: `#/tiro/${t.id}`, style: 'color:inherit;text-decoration:none' },
-            h('span', null, `${t.modelo ? '★ ' : ''}Tiro ${t.numero}`),
+            h('span', null, puntito(t.bolosEnPie), `${t.modelo ? '★ ' : ''}Tiro ${t.numero}`),
             h('span', { class: 'sub', style: 'flex:1;text-align:right' }, t.analisis?.prioridad ? t.analisis.prioridad.texto.split(':')[0] : t.analisis ? 'Bien' : 'Sin análisis'))))),
       ],
     h('button', { class: 'boton sec', onclick: copiarInforme }, 'Copiar informe'),

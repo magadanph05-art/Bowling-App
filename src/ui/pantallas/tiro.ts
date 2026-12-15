@@ -1,5 +1,5 @@
 import { reevaluar } from '../../core/analisis';
-import { calcularPartida } from '../../core/puntuacion';
+import { COLOR_NIVEL, calcularPartida, nivelResultado } from '../../core/puntuacion';
 import { METRICAS, conCifra, formatear, valoracion } from '../../core/reglas';
 import type { Perfil, Tiro } from '../../core/types';
 import { borrarTiro, guardarCambio, guardarTiro, leerCambios, leerTiro, nuevoId, tirosDePartida, todosLosTiros, db } from '../../data/db';
@@ -39,7 +39,7 @@ export async function pantallaTiro(perfil: Perfil, id?: string): Promise<HTMLEle
     const p = a.prioridad;
     zonaPrioridad.replaceChildren(
       p
-        ? h('div', { class: 'tarjeta roja sube' },
+        ? h('div', claseTarjeta(p.lesion),
           h('div', { class: 'etiqueta' }, p.lesion ? 'Cuidado' : 'Tu prioridad'),
           h('div', { class: 'prioridad-texto' }, p.texto),
           !p.lesion ? h('button', { class: 'enlace', style: 'padding-left:0', onclick: () => probarCambio(p.texto, p.metrica) }, 'Probar este cambio las próximas partidas') : null)
@@ -59,6 +59,13 @@ export async function pantallaTiro(perfil: Perfil, id?: string): Promise<HTMLEle
     }));
   }
 
+  /** El color de la prioridad sigue al resultado: de amarillo (casi) a rojo. */
+  function claseTarjeta(lesion: boolean) {
+    const nivel = nivelResultado(t.bolosEnPie);
+    if (lesion || !nivel || nivel === 'perfecto') return { class: 'tarjeta roja sube' };
+    return { class: 'tarjeta nivel sube', style: `--c:${COLOR_NIVEL[nivel]}` };
+  }
+
   async function probarCambio(texto: string, metrica: string) {
     const ya = (await leerCambios()).find((c) => c.metrica === metrica && c.estado === 'en-prueba');
     if (ya) { aviso('Ya estás probando un cambio en esto.'); return; }
@@ -72,12 +79,22 @@ export async function pantallaTiro(perfil: Perfil, id?: string): Promise<HTMLEle
     if (t.analisis) t.analisis = reevaluar(t.analisis, { perfil, strike, modelos: await medidasModelo(perfil) });
     await guardarTiro(t);
     pintarAnalisis();
+    pintarMarcado();
+  }
+
+  function pintarMarcado() {
+    const nivel = nivelResultado(t.bolosEnPie);
     marcado.textContent = textoMarcado();
+    marcado.style.color = nivel ? COLOR_NIVEL[nivel] : '';
+    marcado.style.fontWeight = nivel ? '700' : '';
   }
 
   const enPie = new Set<number>(t.bolosEnPie ?? []);
-  const textoMarcado = () => (t.bolosEnPie === null ? 'Sin marcar' : t.bolosEnPie.length === 0 ? 'Todos derribados' : `${t.bolosEnPie.length} en pie`);
-  const marcado = h('span', { class: 'sub' }, textoMarcado());
+  const textoMarcado = () => (t.bolosEnPie === null ? 'Sin marcar'
+    : t.bolosEnPie.length === 0 ? (primerTiroDelFrame ? 'Strike' : 'Spare')
+      : `Quedan ${t.bolosEnPie.length}`);
+  const marcado = h('span', { class: 'sub' });
+  pintarMarcado();
   const selector = selectorBolos({ enPie, disponibles, alCambiar: alMarcar });
 
   const estrella = h('button', {

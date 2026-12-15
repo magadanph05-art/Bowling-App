@@ -6,6 +6,8 @@
   --rojo: #ff4d6d;
   --turquesa: #4fd1c5;
   --crema: #f6e7c8;
+  --amarillo: #ffd166;
+  --naranja: #ff9f43;
   --tenue: #cdbfa6;
   --brillo-rojo: 0 0 14px rgba(255, 77, 109, 0.7);
   --brillo-turq: 0 0 12px rgba(79, 209, 197, 0.3);
@@ -70,6 +72,12 @@ nav.barra a.activo { color: var(--rojo); font-weight: 700; border-top-color: var
   box-shadow: var(--brillo-turq); padding: 14px;
 }
 .tarjeta.roja { border-color: var(--rojo); background: rgba(255, 77, 109, 0.09); box-shadow: 0 0 14px rgba(255, 77, 109, 0.35); }
+.tarjeta.nivel {
+  border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--c) 35%, transparent);
+}
+.tarjeta.nivel .etiqueta { color: var(--c); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 12px; }
+.puntito { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: var(--c); box-shadow: 0 0 8px var(--c); }
 .tarjeta .etiqueta { font-size: 13px; color: var(--tenue); }
 .tarjeta.roja .etiqueta { color: var(--rojo); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; font-size: 12px; }
 .prioridad-texto { font-size: 21px; font-weight: 700; line-height: 1.35; margin-top: 6px; }
